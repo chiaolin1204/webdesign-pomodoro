@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomodoro - 你的專屬番茄鐘麻吉</title>
+    <link rel="icon" type="image/svg+xml" href="./images/logo.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- ================= 左側：共用導覽列 ================= -->
+        
+        <aside class="sidebar" id="sidebar">
+            <button type="button" class="logo-box" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="打開導覽列" title="打開導覽列">
+                <img src="images/logo.svg" alt="" class="logo-img">
+            </button>
+
+            <nav class="nav-menu" id="nav-menu">
+                <a href="#" class="nav-item active" onclick="switchPage('page-timer', event)">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>專注計時</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchPage('page-todo', event)">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>待辦清單</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchPage('page-shop', event)">
+                    <i class="fa-solid fa-store"></i>
+                    <span>換裝商店</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchPage('page-achievements', event)">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>收成紀錄</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchPage('page-rooms', event)">
+                    <i class="fa-solid fa-user-group"></i>
+                    <span>多人連線</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchPage('page-profile', event)">
+                    <i class="fa-solid fa-user"></i>
+                    <span>個人資料</span>
+                </a>
+            </nav>
+
+            <div class="coin-display">
+                <i class="fa-solid fa-coins icon-coin"></i>
+                <span class="coin-label">我的金幣</span>
+                <span class="coin-value">120</span>
+            </div>
+        </aside>
+
+        <!-- 窄螢幕側邊抽屜遮罩 -->
+        <div id="mobile-sidebar-backdrop" class="mobile-sidebar-backdrop" hidden></div>
+
+        <!-- ================= 右側：主要內容切換區 ================= -->
+        <main class="main-content">
+
+            <!-- 頁面 1：專注計時 -->
+            <div id="page-timer" class="page-section active">
+
+                <!-- 右上角：使用教學按鈕與展開抽屜 -->
+                <div class="tutorial-widget">
+                    <button id="tutorial-toggle-btn" class="tutorial-btn" type="button" aria-expanded="false" aria-controls="tutorial-drawer">
+                        <svg class="tutorial-tomato-icon" width="38" height="44" viewBox="0 0 46 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <ellipse cx="23" cy="34" rx="22" ry="19.5" fill="currentColor"/>
+                            <path d="M21.1016 5.72828C21.7073 3.90052 24.2927 3.90052 24.8985 5.72828L26.1533 9.51453C26.4245 10.3329 27.1896 10.8853 28.0518 10.8853H32.0269C33.974 10.8853 34.7731 13.3848 33.1873 14.5143L30.0399 16.7562C29.325 17.2655 29.0256 18.1813 29.3017 19.0144L30.5199 22.6902C31.1283 24.5259 29.0363 26.0703 27.4612 24.9484L24.1603 22.5972C23.4659 22.1025 22.5342 22.1025 21.8397 22.5972L18.5389 24.9484C16.9637 26.0703 14.8717 24.5259 15.4801 22.6902L16.6983 19.0144C16.9744 18.1813 16.6751 17.2655 15.9602 16.7562L12.8128 14.5143C11.2269 13.3848 12.0261 10.8853 13.9731 10.8853H17.9483C18.8104 10.8853 19.5755 10.3329 19.8467 9.51453L21.1016 5.72828Z" fill="#A9E28F"/>
+                            <text x="23" y="41" text-anchor="middle" fill="#FFFDF9" font-family="'Nunito', 'Noto Sans TC', sans-serif" font-size="22" font-weight="900">?</text>
+                        </svg>
+                        <span class="tutorial-btn-label">使用教學</span>
+                    </button>
+
+                    <div id="tutorial-drawer" class="tutorial-drawer circular-menu" aria-hidden="true">
+                        <div class="tutorial-drawer-inner circular-menu-panel">
+                            <div class="tutorial-drawer-header">
+                                <span class="tutorial-drawer-title">使用教學</span>
+                                <button id="tutorial-close-btn" class="tutorial-close-btn" type="button" aria-label="收合使用教學">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <div id="tutorial-content" class="tutorial-drawer-body circular-menu-items">
+                                <div class="tutorial-intro-card">
+                                    <strong>什麼是番茄鐘？</strong>
+                                    <p>番茄工作法（Pomodoro Technique）是把工作或念書拆成短時間「專注衝刺」與「短暫休息」循環（常見為 25 分鐘專注＋5 分鐘休息），幫助大腦維持專注、減少拖延與疲勞。</p>
+                                </div>
+                                <ul class="tutorial-list">
+                                    <li class="tutorial-item">
+                                        <div class="tutorial-step-badge">1</div>
+                                        <div class="tutorial-step-info">
+                                            <strong>設定與開始專注</strong>
+                                            <p>在下方調整專注、休息時間與番茄數（點擊兩下數字可直接輸入），按「套用設定」後點擊「開始」即可啟動倒數。</p>
+                                        </div>
+                                    </li>
+                                    <li class="tutorial-item">
+                                        <div class="tutorial-step-badge">2</div>
+                                        <div class="tutorial-step-info">
+                                            <strong>連結待辦任務</strong>
+                                            <p>點選左側「待辦清單」新增項目並按「選擇專注」，完成每顆番茄的專注時間將自動累計至該任務。</p>
+                                        </div>
+                                    </li>
+                                    <li class="tutorial-item">
+                                        <div class="tutorial-step-badge">3</div>
+                                        <div class="tutorial-step-info">
+                                            <strong>桌寵互動與語句</strong>
+                                            <p>點擊角色可以摸摸角色互動！也可以自訂互動對話。</p>
+                                        </div>
+                                    </li>
+                                    <li class="tutorial-item">
+                                        <div class="tutorial-step-badge">4</div>
+                                        <div class="tutorial-step-info">
+                                            <strong>賺取金幣與換裝</strong>
+                                            <p>每次完成專注都能獲得金幣獎勵！前往「換裝商店」可解鎖髮型、服飾與配件，並自由調整各部位顏色。</p>
+                                        </div>
+                                    </li>
+                                    <li class="tutorial-item">
+                                        <div class="tutorial-step-badge">5</div>
+                                        <div class="tutorial-step-info">
+                                            <strong>收成紀錄與好友連線</strong>
+                                            <p>在「收成紀錄」查看每日累計時數與耕耘月曆；登入帳號後可啟用雲端同步，或在「多人連線」建立讀書室一起專注。</p>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 專注模式切換：單人（只有自己）／連線（和讀書室朋友的角色一起） -->
+                <div id="partner-mode" class="partner-mode" role="group" aria-label="專注模式" hidden>
+                    <button type="button" class="partner-mode-btn" data-mode="solo" aria-pressed="false"><i class="fa-solid fa-user" aria-hidden="true"></i> 單人</button>
+                    <button type="button" class="partner-mode-btn" data-mode="duo" aria-pressed="false"><i class="fa-solid fa-user-group" aria-hidden="true"></i> 連線</button>
+                    <span id="partner-mode-hint" class="partner-mode-hint" role="status"></span>
+                </div>
+
+                <!-- 1. 角色紙娃框 + 左右兩側隨機對話框舞台 -->
+                <div class="character-stage" id="character-stage">
+                    <!-- 互動夥伴：多人連線中，一位正在專注的朋友的角色（點一下幫他加油） -->
+                    <div id="partner-stage" class="partner-stage" hidden>
+                        <div id="partner-speech-bubble" class="speech-bubble partner-bubble" role="status" aria-live="polite">
+                            <svg class="speech-bubble-svg" viewBox="0 0 260 116" preserveAspectRatio="none" aria-hidden="true">
+                                <path class="speech-svg-box" d="M 22,14 C 78,9 175,8 224,13 C 246,16 250,33 249,54 C 248,76 244,87 222,89 C 164,93 84,94 34,90 C 16,88 12,73 12,52 C 12,31 13,16 22,14 Z" />
+                                <path class="speech-svg-tail" d="M 48,91 C 39,99 28,104 16,106" />
+                            </svg>
+                            <p class="speech-bubble-text"><span id="partner-speech-name" class="partner-speech-name"></span><span id="partner-speech-text"></span></p>
+                        </div>
+                        <button id="partner-box" class="partner-box" type="button">
+                            <span id="partner-avatar" class="partner-avatar buddy-avatar"></span>
+                        </button>
+                        <div class="partner-tag">
+                            <span id="partner-name" class="partner-name"></span>
+                            <span id="partner-status" class="partner-status"></span>
+                            <button id="partner-switch-btn" class="partner-switch-btn" type="button" title="換一位夥伴" aria-label="換一位夥伴" hidden>
+                                <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p id="partner-toast" class="partner-toast" role="status" aria-live="polite"></p>
+                    </div>
+
+                    <div id="avatar-svg-container" class="avatar-box">
+                        <div class="avatar-breathe-layer">
+                            <div class="avatar-motion-layer" id="avatar-motion-layer">
+                                <div class="avatar-layered-container" style="position: relative; width: 100%; height: 100%;">
+                                    <!-- 1. 辮髮 (Hair Ext) -->
+                                    <img src="images/avatar/hair_ext_01_mask.png" class="avatar-layer avatar-mask" alt="hair ext mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1;">
+                                    <img src="images/avatar/hair_ext_01_line.png" class="avatar-layer avatar-line" alt="hair ext line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 2;">
+
+                                    <!-- 2. 身體 (Body) -->
+                                    <img src="images/avatar/body_01_mask.png" class="avatar-layer avatar-mask" alt="body mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 3;">
+                                    <img src="images/avatar/body_01_line.png" class="avatar-layer avatar-line" alt="body line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 4;">
+
+                                    <!-- 3. 後發 (Hair Back) -->
+                                    <img src="images/avatar/hair_back_01_mask.png" class="avatar-layer avatar-mask" alt="hair back mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 5;">
+                                    <img src="images/avatar/hair_back_01_line.png" class="avatar-layer avatar-line" alt="hair back line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 6;">
+
+                                    <!-- 4. 呆毛 (Ahoge 02、03) -->
+                                    <img src="images/avatar/ahoge_02_mask.png" class="avatar-layer avatar-mask" alt="ahoge 02 mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 7;">
+                                    <img src="images/avatar/ahoge_02_line.png" class="avatar-layer avatar-line" alt="ahoge 02 line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 8;">
+                                    <img src="images/avatar/ahoge_03_mask.png" class="avatar-layer avatar-mask" alt="ahoge 03 mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 9;">
+                                    <img src="images/avatar/ahoge_03_line.png" class="avatar-layer avatar-line" alt="ahoge 03 line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 10;">
+
+                                    <!-- 5. 五官：眼睛、表情眼、嘴巴、臉紅 -->
+                                    <img src="images/avatar/eye01_mask.png" class="avatar-layer avatar-mask avatar-eye-open" alt="eye mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 11;">
+                                    <img src="images/avatar/eye01_line.png" class="avatar-layer avatar-line avatar-eye-open" alt="eye line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 12;">
+                                    <img src="images/avatar/blink.png" class="avatar-layer avatar-line avatar-blink-layer" alt="blink eyes" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 12;">
+                                    <img src="images/avatar/pat_eyes.png" class="avatar-layer avatar-line avatar-pat-eyes-layer" alt="pat eyes" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 12;">
+                                    <img src="images/avatar/rest_eyes.png" class="avatar-layer avatar-line avatar-rest-eyes-layer" alt="rest eyes" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 12;">
+<!-- 嘴巴差分（4 款 × 閉嘴/張嘴） -->
+<div class="avatar-mouth-group" data-active-mouth="mouth_01" data-mouth-speaking="false" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 13;">
+    <!-- 款式 01 -->
+    <img src="images/avatar/mouth_01.png" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_01" data-state="closed" alt="mouth 01 closed" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+    <img src="images/avatar/mouth_01_open.PNG" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_01" data-state="open" alt="mouth 01 open" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+
+    <!-- 款式 02 -->
+    <img src="images/avatar/mouth_02.png" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_02" data-state="closed" alt="mouth 02 closed" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+    <img src="images/avatar/mouth_02_open.PNG" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_02" data-state="open" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;" alt="mouth 02 open">
+
+    <!-- 款式 03 -->
+    <img src="images/avatar/mouth_03.png" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_03" data-state="closed" alt="mouth 03 closed" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+    <img src="images/avatar/mouth_03_open.PNG" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_03" data-state="open" alt="mouth 03 open" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+
+    <!-- 款式 04 -->
+    <img src="images/avatar/mouth_04.PNG" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_04" data-state="closed" alt="mouth 04 closed" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+    <img src="images/avatar/mouth_04_open.png" class="avatar-layer avatar-line avatar-mouth-img" data-mouth="mouth_04" data-state="open" alt="mouth 04 open" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+</div>                                    <img src="images/avatar/blush.png" class="avatar-layer avatar-blush-layer" alt="blush" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 13;">
+
+                                    <!-- 6. 瀏海 (Hair Front) -->
+                                    <img src="images/avatar/hair_front_01_mask.png" class="avatar-layer avatar-mask" alt="hair front mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 14;">
+                                    <img src="images/avatar/hair_front_01_line.png" class="avatar-layer avatar-line" alt="hair front line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 15;">
+
+                                    <!-- 7. 眉毛 (Eyebrow) -->
+                                    <img src="images/avatar/eyebrow_01.png" class="avatar-layer avatar-line" alt="eyebrow" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 16;">
+
+                                    <!-- 8. 衣服 (Clothes Base) -->
+                                    <img src="images/avatar/clothes_base_02_mask.png" class="avatar-layer avatar-mask" alt="clothes mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 17;">
+                                    <img src="images/avatar/clothes_base_02_line.png" class="avatar-layer avatar-line" alt="clothes line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 18;">
+
+                                    <!-- 9. 外套 (Clothes Outer) -->
+                                    <img src="images/avatar/clothes_outer_01_mask.png" class="avatar-layer avatar-mask" alt="outer mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 19;">
+                                    <img src="images/avatar/clothes_outer_01_line.png" class="avatar-layer avatar-line" alt="outer line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 20;">
+
+                                    <!-- 10. 鞋子 (Shoes) -->
+                                    <img src="images/avatar/shoes_01_mask.png" class="avatar-layer avatar-mask" alt="shoes mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 21;">
+                                    <img src="images/avatar/shoes_01_line.png" class="avatar-layer avatar-line" alt="shoes line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 22;">
+
+                                    <!-- 11. 休息睡覺 Zzz & 摸摸愛心特效圖層 -->
+                                    <img src="images/avatar/sleep_zzz.png" class="avatar-layer avatar-sleep-zzz-layer" alt="sleep zzz" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 29;">
+                                    <img src="images/avatar/heart.png" class="avatar-layer avatar-heart-layer" alt="pat heart" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 30;">
+
+                                    <!-- 大笑效果線 / 星星效果 / 星星眼 / 摸太多次困擾組 -->
+                                <img src="images/avatar/star_eyes.PNG" class="avatar-layer avatar-line avatar-star-eyes-layer" alt="star eyes" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 14;">
+                                <img src="images/avatar/overpat_eyes.PNG" class="avatar-layer avatar-line avatar-overpat-eyes-layer" alt="overpat eyes" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 15;">
+                                <img src="images/avatar/overpat_mouth.PNG" class="avatar-layer avatar-line avatar-overpat-mouth-layer" alt="overpat mouth" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 16;">
+
+                                <img src="images/avatar/www.PNG" class="avatar-layer avatar-www-layer" alt="laugh lines www" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 28;">
+                                <img src="images/avatar/star.PNG" class="avatar-layer avatar-star-layer" alt="star effect" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 29;">
+                                <img src="images/avatar/overpat_effect.PNG" class="avatar-layer avatar-overpat-effect-layer" alt="overpat effect" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 31;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 和角色聊天 -->
+                    <button id="chat-open-btn" class="chat-open-btn" type="button" title="和角色聊天" aria-label="和角色聊天" aria-controls="chat-panel" aria-expanded="false">
+                        <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                    </button>
+
+                    <!-- 關閉對話框功能後的喚醒按鈕 -->
+                    <button id="speech-reopen-btn" class="speech-reopen-btn" type="button" title="開啟角色對話框設定" aria-label="開啟角色對話框設定" hidden>
+                        <i class="fa-regular fa-comment-dots"></i>
+                    </button>
+
+                    <!-- 手繪不規則型對話框（含單線尾巴） -->
+                    <div id="character-speech-bubble" class="speech-bubble side-right" role="status" aria-live="polite">
+                        <svg class="speech-bubble-svg" viewBox="0 0 260 116" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="speech-svg-box" d="M 22,14 C 78,9 175,8 224,13 C 246,16 250,33 249,54 C 248,76 244,87 222,89 C 164,93 84,94 34,90 C 16,88 12,73 12,52 C 12,31 13,16 22,14 Z" />
+                            <path class="speech-svg-tail" d="M 48,91 C 39,99 28,104 16,106" />
+                        </svg>
+                        <button id="speech-edit-btn" class="speech-edit-btn" type="button" title="自訂對話語句與開關" aria-label="自訂對話語句與開關">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <p id="speech-bubble-text" class="speech-bubble-text">「專注的時候，你最棒了！加油加油！✨」</p>
+                    </div>
+
+                    <!-- 自訂語句與開關面板 -->
+                    <div id="speech-editor-popover" class="speech-editor-popover" hidden>
+                        <div class="speech-editor-header">
+                            <span>角色對話框設定</span>
+                            <button id="speech-editor-close" class="speech-editor-close" type="button" aria-label="關閉設定">✕</button>
+                        </div>
+
+                        <label class="speech-toggle-row">
+                            <span>顯示角色對話框</span>
+                            <input id="speech-enable-toggle" type="checkbox" checked>
+                        </label>
+
+                        <div class="speech-section-title">一般對話語句</div>
+                        <div id="speech-lines-list" class="speech-lines-list"></div>
+                        <button id="speech-add-line-btn" class="speech-add-line-btn" type="button">
+                            <i class="fa-solid fa-plus"></i> 新增一般語句
+                        </button>
+
+                        <div class="speech-section-title speech-section-gap">摸摸專屬語句</div>
+                        <div id="pat-lines-list" class="speech-lines-list"></div>
+                        <button id="pat-add-line-btn" class="speech-add-line-btn" type="button">
+                            <i class="fa-solid fa-plus"></i> 新增摸摸語句
+                        </button>
+
+                        <div class="speech-editor-actions">
+                            <button id="speech-reset-btn" class="speech-mini-btn" type="button">還原預設</button>
+                            <button id="speech-save-btn" class="speech-mini-btn is-primary" type="button">儲存套用</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 倒數計時 + 目前專注任務 + 番茄循環進度條 -->
+                <div class="timer-hero-group">
+                    <div id="timer-display" class="timer-display">25:00</div>
+                    <div class="timer-status-stack">
+                        <p id="current-task-banner" class="task-banner">
+                            目前專注任務：<span id="active-task-name">尚未選擇任務 (點擊待辦清單設定)</span>
+                        </p>
+                        <div id="timer-progress-bar" class="timer-progress-bar" aria-label="番茄進度"></div>
+                    </div>
+                </div>
+
+                <!-- 3. 控制按鈕 -->
+                <div class="control-buttons">
+                    <button id="start-btn" class="btn btn-primary" type="button">開始</button>
+                    <button id="reset-btn" class="btn btn-secondary" type="button">跳過/重置</button>
+                </div>
+
+                <!-- 4. 計時設定 -->
+                <div class="settings-panel">
+                    <div class="settings-header">
+                        <h3 class="settings-title">計時設定</h3>
+                        <button class="btn-apply" type="button">套用設定</button>
+                    </div>
+                    <div class="settings-cards">
+                        <div class="setting-card">
+                            <div class="setting-label">專注 ( 分 )</div>
+                            <div class="setting-controls">
+                                <button class="circle-btn" type="button"><i class="fa-solid fa-minus"></i></button>
+                                <input class="setting-value" type="number" inputmode="numeric" enterkeyhint="done" min="1" max="1440" step="1" value="25" readonly aria-label="專注分鐘" title="連續點擊兩下可輸入數值">
+                                <button class="circle-btn" type="button"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="setting-card">
+                            <div class="setting-label">休息 ( 分 )</div>
+                            <div class="setting-controls">
+                                <button class="circle-btn" type="button"><i class="fa-solid fa-minus"></i></button>
+                                <input class="setting-value" type="number" inputmode="numeric" enterkeyhint="done" min="0" max="1440" step="1" value="5" readonly aria-label="休息分鐘" title="連續點擊兩下可輸入數值；設為 0 代表不休息">
+                                <button class="circle-btn" type="button"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                        <div class="setting-card">
+                            <div class="setting-label">番茄數</div>
+                            <div class="setting-controls">
+                                <button class="circle-btn" type="button"><i class="fa-solid fa-minus"></i></button>
+                                <input class="setting-value" type="number" inputmode="numeric" enterkeyhint="done" min="1" max="99" step="1" value="4" readonly aria-label="番茄數" title="連續點擊兩下可輸入數值">
+                                <button class="circle-btn" type="button"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <p id="timer-schedule-text" class="timer-schedule-text">開始時間：--:-- ｜ 預計結束：--:--</p>
+                <button id="sound-toggle-btn" class="sound-floating-btn" type="button">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="sound-status">鈴聲: 開</span>
+                </button>
+            </div>
+
+            <!-- 頁面 2：待辦清單 -->
+            <div id="page-todo" class="page-section">
+                <div class="todo-wrapper">
+                    <h2 class="section-title">待辦清單</h2>
+                    <div class="todo-input-row">
+                        <input type="text" id="task-input" class="todo-input" placeholder="輸入要專心做的事 (例如: 經濟學)...">
+                        <button id="add-task-btn" class="btn-add" type="button"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <ul id="task-list" class="todo-list"></ul>
+                </div>
+            </div>
+
+            <!-- 頁面 3：換裝商店 -->
+            <div id="page-shop" class="page-section">
+                <div class="character-panel">
+                    <h2 class="section-title">我的角色</h2>
+                    <div class="character-preview-box avatar-layered-container">
+                        <img src="images/avatar/hair_ext_01_mask.png" class="avatar-layer avatar-mask" alt="hair ext mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 1;">
+                        <img src="images/avatar/hair_ext_01_line.png" class="avatar-layer avatar-line" alt="hair ext line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 2;">
+
+                        <img src="images/avatar/body_01_mask.png" class="avatar-layer avatar-mask" alt="body mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 3;">
+                        <img src="images/avatar/body_01_line.png" class="avatar-layer avatar-line" alt="body line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 4;">
+
+                        <img src="images/avatar/hair_back_01_mask.png" class="avatar-layer avatar-mask" alt="hair back mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 5;">
+                        <img src="images/avatar/hair_back_01_line.png" class="avatar-layer avatar-line" alt="hair back line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 6;">
+
+                        <img src="images/avatar/ahoge_01_mask.png" class="avatar-layer avatar-mask" alt="ahoge mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 7;">
+                        <img src="images/avatar/ahoge_01_line.png" class="avatar-layer avatar-line" alt="ahoge line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 8;">
+
+                        <img src="images/avatar/eye01_mask.png" class="avatar-layer avatar-mask" alt="eye mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 9;">
+                        <img src="images/avatar/eye01_line.png" class="avatar-layer avatar-line" alt="eye line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 10;">
+                        <img src="images/avatar/mouth_01.png" class="avatar-layer avatar-line" alt="mouth" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 11;">
+
+                        <img src="images/avatar/hair_front_01_mask.png" class="avatar-layer avatar-mask" alt="hair front mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 12;">
+                        <img src="images/avatar/hair_front_01_line.png" class="avatar-layer avatar-line" alt="hair front line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 13;">
+
+                        <img src="images/avatar/eyebrow_01.png" class="avatar-layer avatar-line" alt="eyebrow" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 14;">
+
+                        <img src="images/avatar/clothes_base_02_mask.png" class="avatar-layer avatar-mask" alt="clothes mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 15;">
+                        <img src="images/avatar/clothes_base_02_line.png" class="avatar-layer avatar-line" alt="clothes line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 16;">
+
+                        <img src="images/avatar/clothes_outer_01_mask.png" class="avatar-layer avatar-mask" alt="outer mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 17;">
+                        <img src="images/avatar/clothes_outer_01_line.png" class="avatar-layer avatar-line" alt="outer line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 18;">
+
+                        <img src="images/avatar/shoes_01_mask.png" class="avatar-layer avatar-mask" alt="shoes mask" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 19;">
+                        <img src="images/avatar/shoes_01_line.png" class="avatar-layer avatar-line" alt="shoes line" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; z-index: 20;">
+                    </div>
+                    <button id="shop-preview-toggle" class="preview-mode-toggle" type="button" role="switch" aria-checked="false">
+                        <span class="preview-mode-switch" aria-hidden="true"><span></span></span>
+                        <span class="preview-mode-label">預覽模式 <strong id="shop-preview-status">OFF</strong></span>
+                    </button>
+                </div>
+
+                <div class="shop-panel">
+                    <div class="shop-header">
+                        <h2 class="section-title">換裝商店</h2>
+                        <div class="filter-toggle">
+                            <button class="filter-btn active" type="button" onclick="filterShopCategory('all')">全部</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('hair_ext')">辮髮</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('body')">身體</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('hair_back')">後髮</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('ahoge')">呆毛</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('eyes')">眼睛</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('mouth')">嘴巴</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('hair_front')">瀏海</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('eyebrow')">眉毛</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('clothes')">衣服</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('outer')">外套</button>
+                            <button class="filter-btn" type="button" onclick="filterShopCategory('shoes')">鞋子</button>
+                        </div>
+                    </div>
+
+                    <div class="shop-grid" id="shop-grid-container"></div>
+
+                    <div class="shop-color-panel">
+                        <div class="preset-colors-row">
+                            <span class="color-panel-label">預設色：</span>
+                            <button class="preset-color-btn" type="button" style="background: #F6A36F;" onclick="applyColor('#F6A36F')"></button>
+                            <button class="preset-color-btn" type="button" style="background: #abdbe3;" onclick="applyColor('#abdbe3')"></button>
+                            <button class="preset-color-btn" type="button" style="background: #c69c6d;" onclick="applyColor('#c69c6d')"></button>
+                            <button class="preset-color-btn" type="button" style="background: #ffe7db;" onclick="applyColor('#ffe7db')"></button>
+                            <button class="preset-color-btn" type="button" style="background: #754c24;" onclick="applyColor('#754c24')"></button>
+                            <span id="mask-color-target" class="mask-color-target" aria-live="polite"></span>
+                        </div>
+                        <div class="custom-color-picker-box">
+                            <label for="custom-color-input" class="palette-icon-label" title="自訂調色盤">
+                                <i class="fa-solid fa-palette"></i> 自訂色
+                            </label>
+                            <button id="eyedropper-btn" class="eyedropper-btn" type="button" onclick="pickScreenColor()" title="使用滴管吸取螢幕顏色" aria-label="使用滴管吸取螢幕顏色">
+                                <i class="fa-solid fa-eye-dropper"></i>
+                            </button>
+                            <input type="color" id="custom-color-input" oninput="applyColor(this.value)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 頁面 4：收成紀錄 -->
+            <div id="page-achievements" class="page-section">
+                <div class="achievements-wrapper layout-sketch-col">
+                    <div class="sketch-content-row">
+                        <div class="achievement-card sketch-left-card">
+                            <div class="sketch-card-header">
+                                <h3 class="sketch-title-text">今日收成</h3>
+                                <i class="fa-solid fa-basket-shopping sketch-basket-icon"></i>
+                            </div>
+
+                            <div class="sketch-total-display">
+                                <span id="today-hours-val" class="big-number">0</span>
+                                <span class="big-unit">小時</span>
+                                <span id="today-minutes-val" class="big-number">00</span>
+                                <span class="big-unit">分鐘</span>
+                            </div>
+
+                            <div class="sketch-divider"></div>
+
+                            <div class="sketch-subtitle-text">各科收成明細</div>
+                            <ul id="today-subjects-list" class="sketch-subject-list"></ul>
+                            <div class="harvest-pagination">
+                                <button id="harvest-prev" type="button" aria-label="上一頁">&lt;</button>
+                                <span id="harvest-page-number">0 / 0</span>
+                                <button id="harvest-next" type="button" aria-label="下一頁">&gt;</button>
+                            </div>
+                        </div>
+
+                        <div class="sketch-right-col">
+                            <div class="achievement-card sketch-right-top">
+                                <div class="streak-tomatoes" id="streak-tomatoes-container"></div>
+                            </div>
+
+                            <div class="achievement-card sketch-right-bottom">
+                                <div class="heatmap-card-header">
+                                    <h3 class="sketch-title-text" style="font-size: 18px;">耕耘月曆</h3>
+                                    <div class="heatmap-controls">
+                                        <div class="heatmap-legend">
+                                            <span class="legend-label">少</span>
+                                            <div class="legend-color level-0"></div>
+                                            <div class="legend-color level-1"></div>
+                                            <div class="legend-color level-2"></div>
+                                            <div class="legend-color level-3"></div>
+                                            <div class="legend-color level-4"></div>
+                                            <span class="legend-label">豐收</span>
+                                        </div>
+                                        <div class="heatmap-pagination">
+                                            <button id="heatmap-prev" type="button" aria-label="上個月">&lt;</button>
+                                            <span id="heatmap-page-number"></span>
+                                            <button id="heatmap-next" type="button" aria-label="下個月">&gt;</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="heatmap-weekdays" aria-hidden="true">
+                                    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                                </div>
+                                <div class="heatmap-grid-28 heatmap-month" id="heatmap-grid"></div>
+                                <p id="heatmap-month-summary" class="heatmap-month-summary"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 頁面 5：多人連線 -->
+            <div id="page-rooms" class="page-section">
+                <div class="rooms-wrapper">
+                    <h2 class="section-title">多人連線</h2>
+
+                    <div id="rooms-login-hint" class="profile-card rooms-hint">
+                        <div class="profile-guest-icon"><i class="fa-solid fa-user-group"></i></div>
+                        <h3 class="profile-heading">和朋友一起讀書</h3>
+                        <p class="profile-desc">登入後可以建立讀書室，用邀請碼邀朋友加入，即時看到彼此的專注狀態。</p>
+                        <button id="rooms-go-login-btn" class="btn btn-primary" type="button">前往登入</button>
+                    </div>
+
+                    <div id="rooms-lobby" hidden>
+                        <div class="rooms-actions">
+                            <form id="room-create-form" class="profile-card rooms-action-card">
+                                <h3 class="profile-subheading"><i class="fa-solid fa-plus"></i> 建立讀書室</h3>
+                                <input id="room-name-input" class="profile-name-input" type="text" maxlength="20" placeholder="讀書室名稱，例如：期末衝刺班" required>
+                                <button class="btn btn-primary" type="submit">建立</button>
+                            </form>
+                            <form id="room-join-form" class="profile-card rooms-action-card">
+                                <h3 class="profile-subheading"><i class="fa-solid fa-right-to-bracket"></i> 加入讀書室</h3>
+                                <input id="room-code-input" class="profile-name-input rooms-code-input" type="text" maxlength="6" placeholder="輸入 6 碼邀請碼" autocomplete="off" required>
+                                <button class="btn btn-secondary" type="submit">加入</button>
+                            </form>
+                        </div>
+                        <p id="rooms-message" class="rooms-message" role="status"></p>
+                        <h3 class="rooms-subtitle">我的讀書室</h3>
+                        <div id="rooms-list" class="rooms-list"></div>
+                    </div>
+
+                    <div id="room-view" hidden>
+                        <div class="profile-card room-header">
+                            <button id="room-back-btn" class="profile-icon-btn" type="button" aria-label="回到讀書室列表" title="回到讀書室列表"><i class="fa-solid fa-arrow-left"></i></button>
+                            <div class="room-title-box">
+                                <h3 id="room-name" class="profile-heading"></h3>
+                                <p id="room-member-count" class="profile-email"></p>
+                            </div>
+                            <div class="room-invite">
+                                <span class="room-invite-label">邀請碼</span>
+                                <strong id="room-code" class="room-code"></strong>
+                                <button id="room-copy-code-btn" class="profile-icon-btn" type="button" aria-label="複製邀請碼" title="複製邀請碼"><i class="fa-regular fa-copy"></i></button>
+                                <button id="room-copy-btn" class="profile-icon-btn" type="button" aria-label="複製邀請連結" title="複製邀請連結"><i class="fa-solid fa-link"></i></button>
+                            </div>
+                        </div>
+                        <div class="room-toolbar">
+                            <label class="room-share-toggle"><input type="checkbox" id="share-task-toggle"> 公開我的任務名稱</label>
+                            <span id="room-toast" class="room-toast" role="status"></span>
+                            <button id="room-leave-btn" class="profile-text-btn" type="button"><i class="fa-solid fa-door-open"></i> 離開讀書室</button>
+                        </div>
+                        <div id="room-members" class="room-members"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 頁面 6：個人資料 -->
+            <div id="page-profile" class="page-section">
+                <div class="profile-wrapper">
+                    <h2 class="section-title">個人資料</h2>
+
+                    <div id="profile-logged-out" class="profile-card">
+                        <div class="profile-guest-icon"><i class="fa-solid fa-user"></i></div>
+                        <h3 class="profile-heading">登入 Tomodoro</h3>
+                        <p class="profile-desc">登入後可以把金幣、換裝和收成紀錄備份到雲端，換電腦或手機也能接著用。</p>
+                        <button id="google-login-btn" class="btn btn-primary profile-login-btn" type="button">
+                            <i class="fa-brands fa-google"></i> 使用 Google 登入
+                        </button>
+                        <p id="profile-error" class="profile-error" role="alert"></p>
+                    </div>
+
+                    <div id="profile-logged-in" class="profile-card" hidden>
+                        <div class="profile-user-row">
+                            <div class="profile-avatar-box">
+                                <label class="profile-photo-wrap" for="avatar-input" title="點擊更換大頭貼">
+                                    <img id="profile-photo" class="profile-photo" src="" alt="使用者頭像，點擊更換" referrerpolicy="no-referrer">
+                                    <span class="profile-photo-badge" aria-hidden="true"><i class="fa-solid fa-image"></i></span>
+                                </label>
+                                <button id="avatar-reset-btn" class="profile-photo-reset" type="button" title="恢復 Google 頭像" aria-label="恢復 Google 頭像" hidden><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                            <input type="file" id="avatar-input" accept="image/*" hidden>
+                            <div class="profile-user-text">
+                                <div id="name-view" class="profile-name-row">
+                                    <h3 id="profile-name" class="profile-heading"></h3>
+                                    <button id="name-edit-btn" class="profile-icon-btn" type="button" aria-label="修改暱稱" title="修改暱稱"><i class="fa-solid fa-pen"></i></button>
+                                </div>
+                                <form id="name-form" class="profile-name-form" hidden>
+                                    <input id="name-input" class="profile-name-input" type="text" maxlength="12" placeholder="想讓角色怎麼叫你？" autocomplete="nickname">
+                                    <button class="profile-icon-btn profile-icon-btn-primary" type="submit" aria-label="儲存暱稱"><i class="fa-solid fa-check"></i></button>
+                                    <button id="name-cancel-btn" class="profile-icon-btn" type="button" aria-label="取消"><i class="fa-solid fa-xmark"></i></button>
+                                </form>
+                                <p id="profile-email" class="profile-email"></p>
+                                <p id="profile-edit-status" class="profile-edit-status" role="status"></p>
+                            </div>
+                            <button id="logout-btn" class="btn btn-secondary profile-logout-btn" type="button">登出</button>
+                        </div>
+
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <span class="profile-stat-label">目前金幣</span>
+                                <span id="profile-coins" class="profile-stat-value">0</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="profile-stat-label">加入日期</span>
+                                <span id="profile-joined" class="profile-stat-value">-</span>
+                            </div>
+                        </div>
+
+                        <div class="profile-sync">
+                            <h4 class="profile-subheading"><i class="fa-solid fa-cloud"></i> 雲端同步</h4>
+                            <p class="profile-desc">登入後，進度一有變動就會自動存到雲端；換電腦或手機登入時，也會自動載入最新的進度。</p>
+                            <div class="profile-sync-row">
+                                <p id="profile-sync-status" class="profile-sync-status">同步準備中…</p>
+                                <button id="sync-retry-btn" class="profile-text-btn" type="button" hidden><i class="fa-solid fa-rotate-right"></i> 重新同步</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <dialog id="shop-purchase-dialog" class="shop-purchase-dialog" aria-labelledby="shop-purchase-message">
+        <p id="shop-purchase-message" class="shop-purchase-message"></p>
+        <div class="shop-purchase-actions">
+            <button id="shop-purchase-no" class="shop-purchase-button shop-purchase-button-secondary" type="button">否</button>
+            <button id="shop-purchase-yes" class="shop-purchase-button shop-purchase-button-primary" type="button">是</button>
+        </div>
+    </dialog>
+
+    <!-- 和角色聊天：使用教學問答＋陪伴 -->
+    <section id="chat-panel" class="chat-panel" aria-label="和角色聊天" hidden>
+        <div class="chat-header">
+            <span class="chat-title"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> 和角色聊天</span>
+            <button id="chat-close-btn" class="chat-close-btn" type="button" aria-label="關閉聊天">✕</button>
+        </div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <div id="chat-chips" class="chat-chips"></div>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+            <input id="chat-input" class="chat-input" type="text" maxlength="200" placeholder="想問什麼、想聊什麼都可以～" aria-label="輸入訊息">
+            <button class="chat-send-btn" type="submit" aria-label="送出"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
+    </section>
+
+    <script src="tomoto.js"></script>
+    <script src="chat.js"></script>
+    <script type="module" src="ai.js"></script>
+    <script type="module" src="auth.js"></script>
+    <script type="module" src="rooms.js"></script>
+    <script type="module" src="timersync.js"></script>
+    <audio id="alarm-audio" src="running-out-of-time.mp3" preload="auto"></audio>
+</body>
+</html>
