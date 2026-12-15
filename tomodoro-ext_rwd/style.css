@@ -3777,3 +3777,362 @@ svg { pointer-events: none; }
         overflow-y: auto;
     }
 }
+/* ============================================================================
+   【雙人模式 RWD 修正】防對話框跑出／擋單人連線、角色不擋名字與狀態
+   ============================================================================ */
+
+/* 1. 確保名字與狀態標籤浮在角色圖層上方、不被遮擋 */
+#page-timer .partner-stage .partner-name,
+#page-timer .partner-stage .partner-status,
+#page-timer .partner-stage [class*="name"],
+#page-timer .partner-stage [class*="status"],
+#page-timer .duo-stage [class*="name"],
+#page-timer .duo-stage [class*="status"] {
+    position: relative;
+    z-index: 4;
+}
+
+/* 2. 中視窗（761px ~ 1100px）：雙人模式下把對話框固定在角色區下方或安全位置，不蓋單人/連線 */
+@media (min-width: 761px) and (max-width: 1100px) {
+    #page-timer.is-partner #character-speech-bubble,
+    #page-timer.duo-mode #character-speech-bubble,
+    #page-timer:has(.partner-mode [aria-pressed="true"]) #character-speech-bubble {
+        top: auto;
+        bottom: auto;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        max-width: min(420px, calc(100vw - 48px));
+        z-index: 6;
+    }
+
+    #page-timer.is-partner .character-stage,
+    #page-timer.duo-mode .character-stage {
+        margin-top: 12px;
+    }
+}
+
+/* 3. 手機版（<= 760px）：嚴格限制對話框寬度在視窗內，避免左右跑出或蓋住單人/連線 */
+@media (max-width: 760px) {
+    #character-speech-bubble.speech-bubble,
+    #character-speech-bubble.speech-bubble.side-left,
+    #character-speech-bubble.speech-bubble.side-right {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+        z-index: 20;
+    }
+
+    #page-timer.is-partner.active,
+    #page-timer.duo-mode.active {
+        padding-top: calc(92px + env(safe-area-inset-top, 0px));
+    }
+}
+/* ============================================================================
+   【全尺寸修正】讓「等朋友開始專注…」在桌機／筆電／平板／手機都不碰角色框
+   ============================================================================ */
+   #page-timer .partner-mode {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: fit-content !important;
+    margin: 0 auto 28px !important;
+    overflow: visible !important;
+}
+
+#page-timer #partner-mode-hint,
+#page-timer .partner-mode-hint {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: max-content !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+}
+/* ============================================================================
+   【修正】對話框只在手機版（<= 760px）放上方，桌機與寬螢幕維持角色左右兩側
+   ============================================================================ */
+   @media (min-width: 761px) {
+    #character-speech-bubble.speech-bubble.side-right {
+        left: calc(100% + 14px) !important;
+        right: auto !important;
+        width: 235px !important;
+        max-width: min(235px, 26vw) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-right.is-visible {
+        transform: translateY(0) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-right.is-fading-out {
+        transform: translateY(-8px) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-left {
+        right: calc(100% + 14px) !important;
+        left: auto !important;
+        width: 235px !important;
+        max-width: min(235px, 26vw) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-left.is-visible {
+        transform: translateY(0) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-left.is-fading-out {
+        transform: translateY(-8px) !important;
+    }
+}
+
+@media (max-width: 1280px) and (min-width: 761px) {
+    #character-speech-bubble.speech-bubble.side-right,
+    #character-speech-bubble.speech-bubble.side-left {
+        width: 195px !important;
+        padding: 14px 28px 20px 14px !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-right {
+        left: calc(100% + 10px) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.side-left {
+        right: calc(100% + 10px) !important;
+    }
+}
+/* ============================================================================
+   【修正】雙人模式（.has-partner）對話框尾巴朝向角色，不背對角色
+   ============================================================================ */
+
+/* 桌機／寬螢幕（> 1100px）：你的對話框固定在右邊角色的右側，尾巴朝左指向角色 */
+@media (min-width: 1101px) {
+    #character-stage.has-partner #character-speech-bubble .speech-bubble-svg {
+        transform: none !important;
+    }
+}
+
+/* 中版（761px ~ 1100px）：兩個對話框在角色上方時，左邊夥伴尾巴朝下右、右邊自己尾巴朝下左 */
+@media (min-width: 761px) and (max-width: 1100px) {
+    #character-stage.has-partner .partner-bubble .speech-bubble-svg {
+        transform: scaleX(-1) !important;
+    }
+
+    #character-stage.has-partner #character-speech-bubble .speech-bubble-svg {
+        transform: none !important;
+    }
+}
+/* ============================================================================
+   【雙人模式】左邊角色對話框只在左邊（尾巴朝右指左人）、右邊角色只在右邊（尾巴朝左指右人）
+   ============================================================================ */
+   @media (min-width: 761px) {
+    /* 左邊夥伴的對話框：固定在夥伴左側，SVG 水平鏡像讓尾巴朝右指向左邊角色 */
+    #character-stage.has-partner .partner-bubble.speech-bubble {
+        left: auto !important;
+        right: calc(100% + 14px) !important;
+    }
+
+    #character-stage.has-partner .partner-bubble .speech-bubble-svg {
+        transform: scaleX(-1) !important;
+    }
+
+    /* 右邊主角色的對話框：固定在主角色右側，SVG 正常讓尾巴朝左下指向右邊角色 */
+    #character-stage.has-partner #character-speech-bubble.speech-bubble,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.side-left,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.side-right {
+        left: calc(100% + 14px) !important;
+        right: auto !important;
+    }
+
+    #character-stage.has-partner #character-speech-bubble .speech-bubble-svg {
+        transform: none !important;
+    }
+}
+@media (max-width: 760px) {
+    #character-stage.has-partner .partner-bubble.speech-bubble,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.side-left,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.side-right {
+        position: fixed;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%) translateY(6px);
+        width: calc(100vw - 156px);
+        max-width: 290px;
+        min-height: 56px;
+        padding: 10px 14px;
+        box-sizing: border-box;
+    }
+
+    #character-stage.has-partner .partner-bubble.speech-bubble {
+        z-index: 945;
+    }
+
+    #character-stage.has-partner #character-speech-bubble.speech-bubble {
+        top: calc(74px + env(safe-area-inset-top, 0px));
+        z-index: 940;
+    }
+
+    #character-stage.has-partner .partner-bubble.speech-bubble.is-visible,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.is-visible {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    #page-timer.active:has(.character-stage.has-partner) {
+        padding-top: calc(146px + env(safe-area-inset-top, 0px));
+    }
+}
+/* ============================================================================
+   【中版＋手機版統一（<= 1100px）】計時頁套用手機版樣式
+   ============================================================================ */
+   @media (max-width: 1100px) {
+    #page-timer.active {
+        justify-content: flex-start !important;
+        padding-top: calc(84px + env(safe-area-inset-top, 0px)) !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+
+    /* 單人／連線膠囊與提示字留出合理空間 */
+    #page-timer .partner-mode {
+        margin-top: 2px !important;
+        margin-bottom: 24px !important;
+    }
+
+    #page-timer #partner-mode-hint,
+    #page-timer .partner-mode-hint {
+        top: calc(100% + 5px) !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: max-content !important;
+        max-width: calc(100vw - 32px) !important;
+        font-size: 11px !important;
+        white-space: nowrap !important;
+    }
+
+    /* 對話框統一放上方置中，不往左右跑出螢幕、不擋角色與單人/連線 */
+    #character-speech-bubble.speech-bubble,
+    #character-speech-bubble.speech-bubble.side-left,
+    #character-speech-bubble.speech-bubble.side-right {
+        position: fixed !important;
+        top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+        bottom: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        width: calc(100vw - 172px) !important;
+        max-width: 290px !important;
+        min-height: 58px !important;
+        padding: 10px 36px 12px 14px !important;
+        transform: translateX(-50%) translateY(6px) !important;
+        z-index: 940 !important;
+    }
+
+    #character-speech-bubble.speech-bubble.is-visible,
+    #character-speech-bubble.speech-bubble.side-left.is-visible,
+    #character-speech-bubble.speech-bubble.side-right.is-visible {
+        transform: translateX(-50%) translateY(0) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.is-fading-out,
+    #character-speech-bubble.speech-bubble.side-left.is-fading-out,
+    #character-speech-bubble.speech-bubble.side-right.is-fading-out {
+        transform: translateX(-50%) translateY(-6px) !important;
+    }
+
+    #character-speech-bubble .speech-svg-tail {
+        display: none !important;
+    }
+
+    #character-speech-bubble .speech-edit-btn {
+        top: 50% !important;
+        right: 10px !important;
+        transform: translateY(-50%) !important;
+    }
+
+    /* 雙人模式下，夥伴名字＋狀態移到框外下方，不壓角色 */
+    #character-stage.has-partner {
+        align-items: flex-start !important;
+        gap: 12px !important;
+    }
+
+    #character-stage.has-partner .partner-tag {
+        position: static !important;
+        transform: none !important;
+        margin-top: 6px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+}
+/* ============================================================================
+   【修正】中版＋手機版（<= 1100px）所有對話框（含雙人夥伴）統一放在最上方
+   ============================================================================ */
+   @media (max-width: 1100px) {
+    /* 1. 讓「你的對話框」和「夥伴對話框」通通固定在畫面上方中央 */
+    #character-speech-bubble.speech-bubble,
+    #character-speech-bubble.speech-bubble.side-left,
+    #character-speech-bubble.speech-bubble.side-right,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.side-left,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.side-right,
+    #character-stage.has-partner .partner-bubble.speech-bubble {
+        position: fixed !important;
+        top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+        bottom: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        width: calc(100vw - 172px) !important;
+        max-width: 300px !important;
+        min-height: 58px !important;
+        padding: 10px 36px 12px 14px !important;
+        transform: translateX(-50%) translateY(6px) !important;
+        z-index: 940 !important;
+    }
+
+    /* 夥伴說話時疊在最上層 */
+    #character-stage.has-partner .partner-bubble.speech-bubble {
+        padding: 10px 16px 12px !important;
+        z-index: 945 !important;
+    }
+
+    /* 顯示與淡出動畫維持水平置中 */
+    #character-speech-bubble.speech-bubble.is-visible,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.is-visible,
+    #character-stage.has-partner .partner-bubble.speech-bubble.is-visible {
+        transform: translateX(-50%) translateY(0) !important;
+    }
+
+    #character-speech-bubble.speech-bubble.is-fading-out,
+    #character-stage.has-partner #character-speech-bubble.speech-bubble.is-fading-out,
+    #character-stage.has-partner .partner-bubble.speech-bubble.is-fading-out {
+        transform: translateX(-50%) translateY(-6px) !important;
+    }
+
+    /* 夥伴說話時暫時隱藏你的對話框，避免兩層疊字 */
+    body.partner-speaking #character-speech-bubble {
+        opacity: 0 !important;
+    }
+
+    /* 隱藏左右側指向的 SVG 尾巴，並把 SVG 鏡像還原 */
+    #character-speech-bubble .speech-svg-tail,
+    .partner-bubble .speech-svg-tail {
+        display: none !important;
+    }
+
+    #character-speech-bubble .speech-bubble-svg,
+    .partner-bubble .speech-bubble-svg {
+        transform: none !important;
+    }
+
+    /* 2. 中版計時頁上方留出空間給頂部對話框（覆蓋原本中版置中設定） */
+    #page-timer.active,
+    #page-timer.active:has(.character-stage.has-partner) {
+        justify-content: flex-start !important;
+        padding-top: calc(86px + env(safe-area-inset-top, 0px)) !important;
+    }
+}
