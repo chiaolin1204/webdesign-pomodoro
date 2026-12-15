@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Tomodoro Focus Blocker",
+  "version": "1.2.1",
+  "description": "在 Tomodoro 專注期間封鎖使用者指定的網站",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://chiaolin1204.github.io/*"
+    ]
+  }
+}

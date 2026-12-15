@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tomodoro Focus Blocker</title>
+  <style>
+    body { width: 280px; padding: 14px; font-family: Arial, "Noto Sans TC", sans-serif; color: #493f3b; }
+    h3 { margin: 0 0 10px; }
+    #status { padding: 9px; border-radius: 8px; background: #f7f1ed; font-size: 13px; }
+    label { display: block; margin: 12px 0 5px; font-size: 13px; font-weight: 700; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 92px; padding: 8px; border: 1px solid #ddd; border-radius: 8px; resize: vertical; font: inherit; font-size: 12px; }
+    .hint { color: #80736d; font-size: 11px; line-height: 1.5; }
+    button { width: 100%; padding: 10px; margin-top: 8px; border: 0; border-radius: 9px; cursor: pointer; background:#F6A36F; color: white; font-weight: 700; }
+    #save { background: #8b9f77; }
+  </style>
+</head>
+<body>
+  <h3>🍅 Tomodoro</h3>
+  <p id="status">讀取中...</p>
+  <label for="domains">要封鎖的網站（每行一個網域）</label>
+  <textarea id="domains" placeholder="youtube.com&#10;instagram.com&#10;x.com"></textarea>
+  <p class="hint">輸入網域即可，不需要貼完整網址。儲存後，專注期間會封鎖這些網站的所有網頁請求（包含影片與子資源）。</p>
+  <button id="save">儲存封鎖清單</button>
+  <button id="toggle">手動切換封鎖狀態</button>
+  <script src="popup.js"></script>
+</body>
+</html>

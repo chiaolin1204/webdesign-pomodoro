@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // 是不是這個讀書室的成員
+    function isMember(roomId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid));
+    }
+
+    // 使用者自己的資料（進度、暱稱、大頭貼、加入的讀書室清單）
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /{sub=**} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // 邀請碼 → 對應的讀書室；只能用完整邀請碼查，不能列出全部
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    // 讀書室
+    match /rooms/{roomId} {
+      allow read: if isMember(roomId);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      // 成員的公開名片：成員都能看，但每個人只能改自己的
+      match /members/{memberId} {
+        allow read: if isMember(roomId);
+        // 加入時必須帶正確的邀請碼
+        allow create: if signedIn() && memberId == request.auth.uid
+          && getAfter(/databases/$(database)/documents/inviteCodes/$(request.resource.data.inviteCode)).data.roomId == roomId;
+        allow update: if signedIn() && memberId == request.auth.uid;
+        // 自己可以離開；房主可以把人移出
+        allow delete: if signedIn() && (memberId == request.auth.uid
+          || get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerUid == request.auth.uid);
+      }
+    }
+  }
+}
